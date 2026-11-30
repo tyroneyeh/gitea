@@ -115,8 +115,10 @@ td.ellipsis-start {
     display: inline-block !important;
 }
 #img-modal.ui.dimmer {
+    position: fixed;
     top: 0 !important;
     left: 0 !important;
+    z-index: var(--z-index-modal, 1000);
     background: rgba(0, 0, 0, 0.8);
 }
 #img-modal.ui.dimmer.active {
