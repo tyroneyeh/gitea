@@ -13,12 +13,11 @@ import (
 	"strconv"
 	"strings"
 
-	system_model "gitea.dev/models/system"
-
 	"gitea.dev/models/db"
 	org_model "gitea.dev/models/organization"
 	"gitea.dev/models/perm"
 	repo_model "gitea.dev/models/repo"
+	system_model "gitea.dev/models/system"
 	unit_model "gitea.dev/models/unit"
 	user_model "gitea.dev/models/user"
 	"gitea.dev/modules/log"
@@ -414,6 +413,11 @@ func TeamMembers(ctx *context.Context) {
 		ctx.ServerErrorAuto(err)
 		return
 	}
+	memberIDs := make([]string, 0, len(ctx.Org.Team.Members))
+	for _, member := range ctx.Org.Team.Members {
+		memberIDs = append(memberIDs, strconv.FormatInt(member.ID, 10))
+	}
+	ctx.Data["TeamMemberIDs"] = strings.Join(memberIDs, ",")
 	ctx.Data["Units"] = unit_model.Units
 
 	invites, err := org_model.GetInvitesByTeamID(ctx, ctx.Org.Team.ID)

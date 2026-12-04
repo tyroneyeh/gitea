@@ -5,6 +5,8 @@ package user
 
 import (
 	"net/http"
+	"strconv"
+	"strings"
 
 	"gitea.dev/models/db"
 	user_model "gitea.dev/models/user"
@@ -20,10 +22,17 @@ func SearchCandidates(ctx *context.Context) {
 	if ctx.FormBool("orgs") {
 		searchUserTypes = append(searchUserTypes, user_model.UserTypeOrganization)
 	}
+	var excludeIDs []int64
+	for s := range strings.SplitSeq(ctx.FormTrim("exclude"), ",") {
+		if id, err := strconv.ParseInt(s, 10, 64); err == nil {
+			excludeIDs = append(excludeIDs, id)
+		}
+	}
 	users, _, err := user_model.SearchUsers(ctx, user_model.SearchUserOptions{
 		Actor:       ctx.Doer,
 		Keyword:     ctx.FormTrim("q"),
 		Types:       searchUserTypes,
+		ExcludeIDs:  excludeIDs,
 		IsActive:    optional.Some(true),
 		ListOptions: db.ListOptions{PageSize: setting.UI.MembersPagingNum},
 	})

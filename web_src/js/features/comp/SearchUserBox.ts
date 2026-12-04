@@ -12,7 +12,8 @@ export function initCompSearchUserBox() {
   const allowEmailInput = box.getAttribute('data-allow-email') === 'true';
   const allowEmailDescription = box.getAttribute('data-allow-email-description') ?? undefined;
   const includeOrgs = box.getAttribute('data-include-orgs') === 'true';
-  const url = `${appSubUrl}/user/search_candidates?q={query}&orgs=${includeOrgs}`;
+  const excludeIds = box.getAttribute('data-exclude-ids');
+  const url = `${appSubUrl}/user/search_candidates?q={query}&orgs=${includeOrgs}${excludeIds ? `&exclude=${excludeIds}` : ''}`;
 
   attachSearchBox(box, url, (response: UserSearchResponse, query) => {
     const items: SearchResult[] = [];

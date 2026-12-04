@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import {login, apiCreateOrg, apiCreateTeam, apiCreateUser, apiDeleteOrg, randomString} from './utils.ts';
+import {login, apiCreateOrg, apiCreateTeam, apiCreateUser, apiDeleteOrg, apiHeaders, baseUrl, randomString} from './utils.ts';
 
 test('create an organization', async ({page}) => {
   const orgName = `e2e-org-${randomString(8)}`;
@@ -31,6 +31,16 @@ test('add team member search', async ({page, request}) => {
   await input.fill(userName.slice(-6));
   const result = page.locator('#search-user-box .results .result').first();
   await expect(result).toContainText(userName);
+
+  // existing team members are excluded from the candidate search
+  await request.put(`${baseUrl()}/api/v1/orgs/${orgName}/teams/${teamName}/members/${userName}`, {headers: apiHeaders()});
+  await page.reload();
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/user/search_candidates')),
+    input.fill(userName.slice(-6)),
+  ]);
+  const {data} = await response.json();
+  expect(data.map((u: {login: string}) => u.login)).not.toContain(userName);
 });
 
 test('delete team via confirm modal', async ({page, request}) => {

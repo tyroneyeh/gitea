@@ -40,6 +40,7 @@ type SearchUserOptions struct {
 	Keyword       string
 	Types         []UserType
 	UID           int64
+	ExcludeIDs    []int64                // users to exclude from the results, e.g. existing members when searching for new ones
 	LoginName     string                 // this option should be used only for admin user
 	SourceID      optional.Option[int64] // this option should be used only for admin user, Some(0) means local users
 	OrderBy       db.SearchOrderBy
@@ -98,6 +99,10 @@ func (opts *SearchUserOptions) toSearchQueryBase(ctx context.Context) db.Session
 
 	if opts.UID > 0 {
 		cond = cond.And(builder.Eq{"id": opts.UID})
+	}
+
+	if len(opts.ExcludeIDs) > 0 {
+		cond = cond.And(builder.NotIn("id", opts.ExcludeIDs))
 	}
 
 	if opts.SourceID.Has() {
